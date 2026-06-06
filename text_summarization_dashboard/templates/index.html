@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Text Summarization Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>TEXT SUMMARIZATION DASHBOARD</h1>
+
+    <div class="box-container">
+
+        <!-- Input Box -->
+        <div class="box">
+            <h3>Enter Text</h3>
+            <textarea id="inputText" placeholder="Paste your theory or article here..."></textarea>
+            <p id="charCount">Characters: 0</p>
+        </div>
+
+        <!-- Output Box -->
+        <div class="box">
+            <h3>Summary</h3>
+            <textarea id="outputText" readonly></textarea>
+            <p id="wordCount">Words: 0</p>
+        </div>
+
+    </div>
+
+    <div class="buttons">
+        <button onclick="summarizeText()">Summarize Text</button>
+        <button onclick="clearText()">Clear</button>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+<script>
+const input = document.getElementById("inputText");
+const output = document.getElementById("outputText");
+
+input.addEventListener("input", () => {
+    document.getElementById("charCount").innerText =
+        "Characters: " + input.value.length;
+});
+
+function summarizeText() {
+    fetch("/summarize", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: input.value})
+    })
+    .then(res => res.json())
+    .then(data => {
+        output.value = data.summary;
+
+        let words = data.summary.split(" ").length;
+        document.getElementById("wordCount").innerText = "Words: " + words;
+
+        document.getElementById("message").innerText = "Summary generated successfully!";
+    });
+}
+
+function clearText() {
+    input.value = "";
+    output.value = "";
+    document.getElementById("charCount").innerText = "Characters: 0";
+    document.getElementById("wordCount").innerText = "Words: 0";
+    document.getElementById("message").innerText = "";
+}
+</script>
+
+</body>
+</html>
